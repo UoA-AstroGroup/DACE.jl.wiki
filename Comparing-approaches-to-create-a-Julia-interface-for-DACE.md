@@ -2,7 +2,7 @@ There are a number of ways to create a Julia interface to a C/C++ library, we ha
 
 - [ccall](https://docs.julialang.org/en/v1/manual/calling-c-and-fortran-code/)
 - [CxxWrap.jl](https://github.com/JuliaInterop/CxxWrap.jl)
-- [CXX.jl](https://github.com/JuliaInterop/Cxx.jl)
+- [Cxx.jl](https://github.com/JuliaInterop/Cxx.jl)
 - [jluna](https://github.com/Clemapfel/jluna)
 
 ## ccall
@@ -288,3 +288,20 @@ int main( void )
     cout << "y = sin(x)" << endl << y;
 }
 ```
+
+## Cxx.jl
+
+Some points about this approach:
+
+- adds a dependency on [Cxx.jl](https://github.com/JuliaInterop/Cxx.jl)
+- only documented to work with old versions of Julia (1.1.x to 1.3.x)
+- hardly any commits to github repo in last ~4 years
+- didn't look any further
+
+## jluna
+
+Some points about this approach:
+
+- adds a dependency on [jluna](https://github.com/Clemapfel/jluna)
+- looks like it is meant to be used when the driver language is C++ (i.e. call Julia from C++ code)
+- didn't look any further
