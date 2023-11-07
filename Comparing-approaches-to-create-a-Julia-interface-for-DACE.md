@@ -164,3 +164,82 @@ end
 ```
 
 Note it is important to match the types for the Julia `ccall` calls, e.g. instead of passing `char *` in the C++ code we have to pass a `Ref{UInt8}` from Julia.
+
+
+## CxxWrap.jl
+
+Some points about this approach:
+
+- adds a dependency on [CxxWrap.jl](https://github.com/JuliaInterop/CxxWrap.jl)
+- the interface is written mostly in C++, requiring adding code to the C++ library (but not changing any code that is already there)
+- we need to define what functionality we want to be exported to Julia by adding code to the C++ library
+
+### Started with the DA type
+
+Working in this branch of my fork on the DACE repo: https://github.com/chrisdjscott/dace/tree/julia-interface
+
+See the *interfaces/julia* directory. The only changes made outside this path were to the CMake build system to add an option `-DBUILD_JULIA` to enable or disable building the Julia interface.
+
+The code to export the DA object to Julia is much simpler, the following code in the file *dace_julia.cxx* exports the DA type, its 3 contructors and the `toString` method to Julia:
+
+```cpp
+    // add the DA object
+    mod.add_type<DA>("DA")
+        .constructor<const double>()
+        .constructor<const unsigned int, const double>()
+        .constructor<const int, const double>()
+        .method("toString", &DA::toString);
+```
+
+Minimal code is required in Julia to make use of the exported C++ library:
+
+```julia
+module DACE
+    using CxxWrap
+
+    @wrapmodule(() -> "interfaces/cxx/libdace.so", :define_julia_module)
+end
+
+# initialise DACE for 20th-order computations in 1 variable
+DACE.init(10, 1)
+
+# initialise x as DA
+x = DACE.DA(1)
+
+# compute y = sin(x)
+y = sin(x)
+
+# print x and y to screen
+println("x")
+print(x)
+println("y = sin(x)")
+print(y)
+```
+
+equivalent to C++ code here: https://github.com/dacelib/dace/blob/master/Tutorials/Tutorial1/Example1.cpp
+
+```cpp
+#include <dace/dace.h>
+#include <cmath>
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+
+using namespace std;
+using namespace DACE;
+
+int main( void )
+{
+    
+    DA::init( 20, 1 ); // initialize DACE for 20th-order computations in 1 variable
+    
+    DA x = DA(1); // initialize x as DA
+    
+    DA y = sin(x); // compute y = sin(x)
+    
+    // print x and y to screen
+    cout << "x" << endl << x << endl;
+    cout << "y = sin(x)" << endl << y;
+    
+}
+```
