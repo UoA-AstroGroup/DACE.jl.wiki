@@ -99,3 +99,68 @@ DA::~DA() throw(){
     if(daceGetError()) daceClearError();
 }
 ```
+
+Another example is converting the `DA::toString` function from C++ to Julia. This is the C++ code:
+
+```cpp
+std::string DA::toString() const{
+/*!  Convert DA object to string.
+    \return A string.
+   \throw DACE::DACEException
+ */
+    // initialize 2D char array
+    unsigned int nstr = daceGetMaxMonomials() + 2;
+    char *ss = new char[nstr*DACE_STRLEN];
+
+    // call dacewrite
+    daceWrite( m_index, ss, nstr );
+
+    // copy from char array to string
+    std::string s;
+    for(unsigned int i=0; i<(unsigned int)nstr; i++){
+        ss[(i+1)*DACE_STRLEN-1] = '\0'; // should already be done by the Fortran code but just to be sure terminate string
+        s.append(&ss[i*DACE_STRLEN]);
+        s.append(1,'\n');
+    }
+
+    // delete 2D char array
+    delete[] ss;
+
+    if(daceGetError()) DACEException();
+
+    return s;
+}
+```
+
+and the following is the Julia code to implement the same functionality:
+
+```julia
+"""
+    tostring(da::DA)
+
+Convert DA object to string.
+"""
+function tostring(da::DA)
+    # initialise 2d char array
+    nstr = getmaxmonomials() + 2
+    nstrout = Ref{Cuint}()
+    ss = Vector{UInt8}(undef, nstr * DACE_STRLEN)
+
+    # call dacewrite
+    ccall((:daceWrite, libdace), Cvoid, (Ref{Variable}, Ref{UInt8}, Ref{Cuint}), da.index, ss, nstrout)
+    exitondaceerror("Error: call to daceWrite failed")
+
+    # construct string from array
+    s = ""
+    for i in 1:nstrout[]
+        lower = (i - 1) * DACE_STRLEN + 1
+        upper = i * DACE_STRLEN
+        tmps = unsafe_string(pointer(ss[lower:upper]))
+        s = s * tmps * "\n"
+    end
+
+    return s
+end
+```
+
+Note it is important to match the types for the Julia `ccall` calls, e.g. instead of passing `char *` in the C++ code we have to pass a `Ref{UInt8}` from Julia.
