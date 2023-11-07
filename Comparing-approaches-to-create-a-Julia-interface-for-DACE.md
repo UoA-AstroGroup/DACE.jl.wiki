@@ -165,6 +165,53 @@ end
 
 Note it is important to match the types for the Julia `ccall` calls, e.g. instead of passing `char *` in the C++ code we have to pass a `Ref{UInt8}` from Julia.
 
+An example of using this code (Tutorial 1
+
+```julia
+using DACE
+
+# initialise DACE for 20th-order computations in 1 variable
+DACE.init(20, 1)
+
+# initialise x as DA
+x = DACE.DA(1)
+
+# compute y = sin(x)
+y = sin(x)
+
+# print x and y to screen
+println("x")
+print(x)
+println("y = sin(x)")
+print(y)
+```
+
+compared to the C++ version:
+
+```cpp
+#include <dace/dace.h>
+#include <cmath>
+#include <iostream>
+#include <fstream>
+#include <iomanip>
+
+using namespace std;
+using namespace DACE;
+
+int main( void )
+{
+    DA::init( 20, 1 ); // initialize DACE for 20th-order computations in 1 variable
+    
+    DA x = DA(1); // initialize x as DA
+    
+    DA y = sin(x); // compute y = sin(x)
+    
+    // print x and y to screen
+    cout << "x" << endl << x << endl;
+    cout << "y = sin(x)" << endl << y;
+}
+```
+
 
 ## CxxWrap.jl
 
@@ -230,7 +277,6 @@ using namespace DACE;
 
 int main( void )
 {
-    
     DA::init( 20, 1 ); // initialize DACE for 20th-order computations in 1 variable
     
     DA x = DA(1); // initialize x as DA
@@ -240,6 +286,5 @@ int main( void )
     // print x and y to screen
     cout << "x" << endl << x << endl;
     cout << "y = sin(x)" << endl << y;
-    
 }
 ```
