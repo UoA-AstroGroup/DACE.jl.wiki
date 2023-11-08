@@ -18,6 +18,13 @@ Some points about this approach:
 In C++ (using the default dynamic memory option) the underlying data structure defining a DA object is the `DACEDA` type (see https://github.com/dacelib/dace/blob/master/interfaces/cxx/include/dace/DA.h#L66), which is a struct:
 
 ```cpp
+class DACE_API DA
+{
+    private:
+       DACEDA m_index;    //!< Index to the DA vector
+    ...
+}
+
 // Basic memory structure of a monomial
 typedef struct dmonomial {
     double cc;
